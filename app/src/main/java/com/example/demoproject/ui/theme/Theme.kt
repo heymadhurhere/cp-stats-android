@@ -1,15 +1,19 @@
 package com.example.demoproject.ui.theme
 
-import android.app.Activity
+import android.content.res.Configuration
 import android.os.Build
+import android.view.Surface
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.tooling.preview.Preview
 
 private val DarkColorScheme = darkColorScheme(
     primary = Purple80,
@@ -34,7 +38,7 @@ private val LightColorScheme = lightColorScheme(
 )
 
 @Composable
-fun DemoProjectTheme(
+fun CpStatsTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     // Dynamic color is available on Android 12+
     dynamicColor: Boolean = true,
@@ -55,4 +59,15 @@ fun DemoProjectTheme(
         typography = Typography,
         content = content
     )
+}
+
+@Preview(name = "Light")
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ThemePreview() {
+    CpStatsTheme(dynamicColor = false) {
+        Surface {
+            Text("Solved: 123", color = MaterialTheme.colorScheme.primary)
+        }
+    }
 }
