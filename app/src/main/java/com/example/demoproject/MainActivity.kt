@@ -34,19 +34,7 @@ class MainActivity : ComponentActivity() {
                         }
                     )
                 } else {
-                    // Temporary test: removed in Step 7
-                    LaunchedEffect(cfHandle) {
-                        try {
-                            val api = (application as CpStatsApp).container.codeforcesApi
-                            val response = api.getUserStatus(cfHandle)
-                            Log.d("CF", "Fetched ${response.result?.size} submissions")
-                            Log.d("CF", "Solved ${countSolvedProblems(response.result.orEmpty())} problems")
-                        } catch (e: HttpException) {
-                            Log.e("CF", "Server error ${e.code()}")
-                        } catch (e: IOException) {
-                            Log.e("CF", "Network problem", e)
-                        }
-                    }
+
                     MainScreen(cfHandle = cfHandle, lcUsername = lcUsername)
                 }
             }

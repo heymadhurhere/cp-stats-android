@@ -1,5 +1,6 @@
 package com.example.demoproject.ui.stats
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
@@ -29,6 +30,7 @@ class StatsViewModel (private val repository: StatsRepository) : ViewModel() {
     fun load(handle: String) {
         if (handle == loadedHandle) return      // already loaded, so skip
         loadedHandle = handle
+        Log.d("CF", "Downloading")
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             try {
