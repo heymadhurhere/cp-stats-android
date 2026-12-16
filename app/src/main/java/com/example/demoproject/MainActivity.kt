@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import com.example.demoproject.domain.countSolvedProblems
 import com.example.demoproject.ui.MainScreen
 import com.example.demoproject.ui.theme.CpStatsTheme
 import com.example.demoproject.ui.usernames.UsernamesScreen
@@ -39,6 +40,7 @@ class MainActivity : ComponentActivity() {
                             val api = (application as CpStatsApp).container.codeforcesApi
                             val response = api.getUserStatus(cfHandle)
                             Log.d("CF", "Fetched ${response.result?.size} submissions")
+                            Log.d("CF", "Solved ${countSolvedProblems(response.result.orEmpty())} problems")
                         } catch (e: HttpException) {
                             Log.e("CF", "Server error ${e.code()}")
                         } catch (e: IOException) {
