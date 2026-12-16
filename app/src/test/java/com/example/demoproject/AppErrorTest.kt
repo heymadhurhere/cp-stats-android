@@ -1,6 +1,7 @@
 package com.example.demoproject
 
 import com.example.demoproject.domain.AppError
+import com.example.demoproject.domain.UserNotFoundException
 import com.example.demoproject.domain.toAppError
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
@@ -33,5 +34,10 @@ class AppErrorTest {
     @Test
     fun code500_becomesServer() {
         assertEquals(AppError.Server(500), httpError(500).toAppError())
+    }
+
+    @Test
+    fun userNotFoundException_becomesUserNotFound() {
+        assertEquals(AppError.UserNotFound, UserNotFoundException().toAppError())
     }
 }

@@ -12,9 +12,12 @@ sealed interface AppError {
     data object Unexpected : AppError
 }
 
+class UserNotFoundException : Exception()
+
 fun Throwable.toAppError(): AppError = when (this) {
     is SocketTimeoutException -> AppError.Timeout
     is IOException -> AppError.NoInternet
     is HttpException -> if (code() == 400) AppError.UserNotFound else AppError.Server(code())
+    is UserNotFoundException -> AppError.UserNotFound
     else -> AppError.Unexpected
 }
