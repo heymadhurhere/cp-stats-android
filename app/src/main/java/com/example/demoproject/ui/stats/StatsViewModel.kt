@@ -18,32 +18,50 @@ import kotlin.coroutines.cancellation.CancellationException
 class StatsViewModel (private val repository: StatsRepository) : ViewModel() {
     private val _uiState = MutableStateFlow(StatsUiState())
     val uiState: StateFlow<StatsUiState> = _uiState.asStateFlow()
-    private var loadedHandle: String? = null
 
-    fun load(handle: String) {
-        if (handle == loadedHandle) return
-        loadedHandle = handle
-        fetch(handle)
+    private var cfHandle: String? = null
+    private var lcUsername: String? = null
+
+    fun load(cf: String, lc: String) {
+        if (cf == cfHandle && lc == lcUsername) return
+        cfHandle = cf
+        lcUsername = lc
+        fetchCodeforces(cf)
+        fetchLeetCode(lc)
     }
 
-    fun retry() {
-        val handle = loadedHandle ?: return
-        fetch(handle)
+    fun retryCodeforces() {
+        cfHandle?.let { fetchCodeforces(it) }
     }
 
-    private fun fetch(handle: String) {
+    fun retryLeetCode() {
+        lcUsername?.let { fetchLeetCode(it) }
+    }
+
+    private fun fetchCodeforces(handle: String) {
         viewModelScope.launch {
             _uiState.update { it.copy(codeforces = PlatformState.Loading) }
-            try {
-                val solved = repository.fetchCodeforcesSolved(handle)
-                _uiState.update { it.copy(codeforces = PlatformState.Success(solved)) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                _uiState.update { it.copy(codeforces = PlatformState.Error(e.toAppError())) }
-            }
+            val result = fetchState { repository.fetchCodeforcesSolved(handle) }
+            _uiState.update { it.copy(codeforces = result) }
         }
     }
+
+    private fun fetchLeetCode(username: String) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(leetcode = PlatformState.Loading) }
+            val result = fetchState { repository.fetchLeetCodeSolved(username) }
+            _uiState.update { it.copy(leetcode = result) }
+        }
+    }
+
+    private suspend fun fetchState(block: suspend () -> Int): PlatformState =
+        try {
+            PlatformState.Success(block())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            PlatformState.Error(e.toAppError())
+        }
 
     companion object {
         val Factory = viewModelFactory {

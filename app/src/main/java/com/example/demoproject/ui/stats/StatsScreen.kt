@@ -29,15 +29,15 @@ fun StatsScreen( cfHandle: String,
                  viewModel: StatsViewModel = viewModel(factory = StatsViewModel.Factory)) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-    LaunchedEffect(cfHandle) {
-        viewModel.load(cfHandle)
+    LaunchedEffect(cfHandle, lcUsername) {
+        viewModel.load(cfHandle, lcUsername)
     }
     Column(
         modifier = modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        StatCard(platformName = "Codeforces", username = cfHandle, state = state.codeforces, onRetry = viewModel::retry)
-        StatCard(platformName = "LeetCode", username = lcUsername, state = PlatformState.Success(456), onRetry = {})
+        StatCard(platformName = "Codeforces", username = cfHandle, state = state.codeforces, onRetry = viewModel::retryCodeforces)
+        StatCard(platformName = "LeetCode", username = lcUsername, state = state.leetcode, onRetry = viewModel::retryLeetCode)
     }
 }
 

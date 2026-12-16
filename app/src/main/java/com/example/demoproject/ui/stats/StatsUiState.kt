@@ -9,5 +9,6 @@ sealed interface PlatformState {
 }
 
 data class StatsUiState(
-    val codeforces: PlatformState = PlatformState.Loading
+    val codeforces: PlatformState = PlatformState.Loading,
+    val leetcode: PlatformState = PlatformState.Loading
 )
