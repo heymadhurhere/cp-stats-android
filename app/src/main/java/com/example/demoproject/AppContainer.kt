@@ -1,6 +1,7 @@
 package com.example.demoproject
 
 import com.example.demoproject.data.remote.CodeforcesApi
+import com.example.demoproject.data.repository.StatsRepository
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import retrofit2.Retrofit
@@ -13,4 +14,6 @@ class AppContainer {
         .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
         .build()
         .create(CodeforcesApi::class.java)
+
+    val statsRepository = StatsRepository(codeforcesApi)
 }
