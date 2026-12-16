@@ -29,7 +29,7 @@ class MainActivity : ComponentActivity() {
                         }
                     )
                 } else {
-                    MainScreen()
+                    MainScreen(cfHandle = cfHandle, lcUsername = lcUsername)
                 }
             }
         }

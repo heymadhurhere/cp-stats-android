@@ -16,21 +16,21 @@ import androidx.compose.ui.unit.dp
 import com.example.demoproject.ui.theme.CpStatsTheme
 
 @Composable
-fun StatsScreen(modifier: Modifier = Modifier) {
+fun StatsScreen(cfHandle: String, lcUsername: String, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        StatCard(platformName = "Codeforces", solved = 123)
-        StatCard(platformName = "LeetCode", solved = 456)
+        StatCard(platformName = "Codeforces", username = cfHandle, solved = 123)
+        StatCard(platformName = "LeetCode", username = lcUsername, solved = 456)
     }
 }
 
 @Composable
-fun StatCard(platformName: String, solved: Int, modifier: Modifier = Modifier) {
+fun StatCard(platformName: String, username: String, solved: Int, modifier: Modifier = Modifier) {
     Card(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(text = platformName, style = MaterialTheme.typography.titleMedium)
+            Text(text = "$platformName • $username", style = MaterialTheme.typography.titleMedium)
             Text(
                 text = "$solved",
                 style = MaterialTheme.typography.displayMedium,
@@ -46,6 +46,6 @@ fun StatCard(platformName: String, solved: Int, modifier: Modifier = Modifier) {
 @Composable
 private fun StatCardPreview() {
     CpStatsTheme(dynamicColor = false) {
-        StatCard(platformName = "Codeforces", solved = 123)
+        StatCard(platformName = "Codeforces", username = "tourist", solved = 123)
     }
 }

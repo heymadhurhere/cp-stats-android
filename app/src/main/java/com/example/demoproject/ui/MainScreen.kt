@@ -21,7 +21,7 @@ import com.example.demoproject.ui.stats.StatsScreen
 enum class AppTab { STATS, REVISION }
 
 @Composable
-fun MainScreen() {
+fun MainScreen(cfHandle: String, lcUsername: String) {
     var selectedTab by rememberSaveable { mutableStateOf(AppTab.STATS) }
 
     Scaffold(
@@ -43,7 +43,11 @@ fun MainScreen() {
         }
     ) { innerPadding ->
         when (selectedTab) {
-            AppTab.STATS -> StatsScreen(Modifier.padding(innerPadding))
+            AppTab.STATS -> StatsScreen(
+                cfHandle = cfHandle,
+                lcUsername = lcUsername,
+                modifier = Modifier.padding(innerPadding)
+            )
             AppTab.REVISION -> RevisionScreen(Modifier.padding(innerPadding))
         }
     }
