@@ -26,7 +26,6 @@ class MainActivity : ComponentActivity() {
                         onSave = { cf, lc ->
                             cfHandle = cf
                             lcUsername = lc
-                            // TODO 3: save lc in the same way
                         }
                     )
                 } else {

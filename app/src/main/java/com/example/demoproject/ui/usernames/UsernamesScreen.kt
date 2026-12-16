@@ -21,8 +21,12 @@ import androidx.compose.runtime.setValue
 @Composable
 fun UsernamesScreen(onSave: (String, String) -> Unit) {
     var cf by rememberSaveable { mutableStateOf("") }
-    var lc by rememberSaveable() { mutableStateOf("") }
-    // TODO 1: the same line for LeetCode, named lc
+    var lc by rememberSaveable { mutableStateOf("") }
+
+    var showErrors by rememberSaveable { mutableStateOf(false) }
+
+    val cfError = isInvalidUsername(cf)
+    val lcError = isInvalidUsername(lc)
 
     Scaffold { innerPadding ->
         Column(
@@ -36,22 +40,37 @@ fun UsernamesScreen(onSave: (String, String) -> Unit) {
                 onValueChange = { cf = it },
                 label = { Text("Codeforces handle") },
                 singleLine = true,
+                isError = showErrors && cfError,
+                supportingText = { if (showErrors && cfError) Text("Enter your handle without spaces") },
                 modifier = Modifier.fillMaxWidth()
             )
 
             OutlinedTextField(
                 value = lc,
                 onValueChange = { lc = it },
-                label = { Text("Leetcode handle") },
+                label = { Text("LeetCode username") },
                 singleLine = true,
+                isError = showErrors && lcError,
+                supportingText = { if (showErrors && lcError) Text("Enter your username without spaces") },
                 modifier = Modifier.fillMaxWidth()
             )
-            // TODO 2: the same field for LeetCode
-            //         change three things: value, onValueChange and label
 
-            Button(onClick = { onSave(cf.trim(), lc.trim()) }) {
+            Button(
+                onClick = {
+                    if (cfError || lcError) {
+                        showErrors = true
+                    } else {
+                        onSave(cf.trim(), lc.trim())
+                    }
+                }
+            ) {
                 Text("Continue")
             }
         }
     }
+}
+
+private fun isInvalidUsername(text: String): Boolean {
+    val name = text.trim()
+    return name.isEmpty() || name.any { it.isWhitespace() }
 }
