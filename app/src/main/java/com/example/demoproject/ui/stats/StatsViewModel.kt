@@ -56,7 +56,7 @@ class StatsViewModel (private val repository: StatsRepository) : ViewModel() {
 
     private suspend fun fetchState(block: suspend () -> Int): PlatformState =
         try {
-            PlatformState.Success(block())
+            PlatformState.Ready(block(), System.currentTimeMillis())
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

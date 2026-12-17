@@ -54,7 +54,7 @@ fun StatCard(
             Text(text = "$platformName • $username", style = MaterialTheme.typography.titleMedium)
             when (state) {
                 PlatformState.Loading -> CircularProgressIndicator()
-                is PlatformState.Success -> {
+                is PlatformState.Ready -> {
                     Text(
                         text = "${state.solved}",
                         style = MaterialTheme.typography.displayMedium,
@@ -84,6 +84,6 @@ private fun errorMessage(error: AppError): String = when (error) {
 @Composable
 private fun StatCardPreview() {
     CpStatsTheme(dynamicColor = false) {
-        StatCard(platformName = "Codeforces", username = "tourist", state = PlatformState.Success(123), onRetry = {})
+        StatCard(platformName = "Codeforces", username = "tourist", state = PlatformState.Ready(123, 0L), onRetry = {})
     }
 }
