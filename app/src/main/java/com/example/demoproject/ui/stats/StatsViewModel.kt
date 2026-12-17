@@ -12,13 +12,16 @@ import com.example.demoproject.domain.AppError
 import com.example.demoproject.domain.Platform
 import com.example.demoproject.domain.toAppError
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -57,6 +60,23 @@ class StatsViewModel(
         lcUsername = lc
         retryCodeforces()
         retryLeetCode()
+    }
+
+    private val _isRefreshing = MutableStateFlow(false)
+    val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
+
+    fun refreshAll() {
+        if (_isRefreshing.value) return
+        viewModelScope.launch {
+            _isRefreshing.value = true
+            retryCodeforces()
+            // TODO 1: refresh LeetCode too
+            retryLeetCode()
+            delay(500)
+            jobs.values.toList().joinAll()
+            // TODO 2: the refresh is finished, so set _isRefreshing back to false
+            _isRefreshing.value = false
+        }
     }
 
     fun retryCodeforces() {

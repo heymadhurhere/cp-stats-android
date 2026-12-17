@@ -7,11 +7,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -23,22 +27,34 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.demoproject.domain.AppError
 import com.example.demoproject.ui.theme.CpStatsTheme
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StatsScreen( cfHandle: String,
                  lcUsername: String,
                  modifier: Modifier = Modifier,
                  viewModel: StatsViewModel = viewModel(factory = StatsViewModel.Factory)) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    // TODO 3: val isRefreshing, collected from viewModel.isRefreshing
+    val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
 
     LaunchedEffect(cfHandle, lcUsername) {
         viewModel.load(cfHandle, lcUsername)
     }
-    Column(
-        modifier = modifier.fillMaxSize().padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+    PullToRefreshBox(
+        isRefreshing = isRefreshing,
+        onRefresh = viewModel::refreshAll,
+        modifier = modifier.fillMaxSize()
     ) {
-        StatCard(platformName = "Codeforces", username = cfHandle, state = state.codeforces, onRetry = viewModel::retryCodeforces)
-        StatCard(platformName = "LeetCode", username = lcUsername, state = state.leetcode, onRetry = viewModel::retryLeetCode)
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            StatCard(platformName = "Codeforces", username = cfHandle, state = state.codeforces, onRetry = viewModel::retryCodeforces)
+            StatCard(platformName = "LeetCode", username = lcUsername, state = state.leetcode, onRetry = viewModel::retryLeetCode)
+        }
     }
 }
 
