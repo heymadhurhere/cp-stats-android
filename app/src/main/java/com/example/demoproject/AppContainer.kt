@@ -1,10 +1,13 @@
 package com.example.demoproject
 
 import android.content.Context
+import android.provider.ContactsContract
 import androidx.room.Room
 import com.example.demoproject.data.local.AppDatabase
+import com.example.demoproject.data.local.MIGRATION_1_2
 import com.example.demoproject.data.remote.CodeforcesApi
 import com.example.demoproject.data.remote.LeetCodeApi
+import com.example.demoproject.data.repository.ProfileRepository
 import com.example.demoproject.data.repository.RevisionRepository
 import com.example.demoproject.data.repository.StatsRepository
 import kotlinx.serialization.json.Json
@@ -19,7 +22,7 @@ class AppContainer(context: Context) {
         context,
         AppDatabase::class.java,
         "cp_stats.db"
-    ).build()
+    ).addMigrations(MIGRATION_1_2).build()
     private val json = Json { ignoreUnknownKeys = true }
     private val okHttpClient = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
@@ -38,6 +41,8 @@ class AppContainer(context: Context) {
         .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
         .build()
         .create(LeetCodeApi::class.java)
+
+    val profileRepository = ProfileRepository(database.profileDao())
 
     val revisionRepository = RevisionRepository(database.revisionLinkDao())
     val statsRepository = StatsRepository(codeforcesApi, leetCodeApi)
