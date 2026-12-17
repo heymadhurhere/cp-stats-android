@@ -23,12 +23,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.demoproject.domain.Platform
 
 @Composable
 fun RevisionScreen(
@@ -37,6 +40,7 @@ fun RevisionScreen(
 ) {
     var input by remember { mutableStateOf("") }
     val links by viewModel.links.collectAsStateWithLifecycle()
+    val inputError by viewModel.inputError.collectAsStateWithLifecycle()
     var showClearDialog by rememberSaveable { mutableStateOf(false) }
 
     if (showClearDialog) {
@@ -69,7 +73,10 @@ fun RevisionScreen(
     ) {
         OutlinedTextField(
             value = input,
-            onValueChange = { input = it },
+            onValueChange = { input = it
+                viewModel.clearError() },
+            isError = inputError != null,
+            supportingText = { inputError?.let { Text(it) } },
             label = { Text("Problem link") },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
@@ -77,8 +84,7 @@ fun RevisionScreen(
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Button(
                 onClick = {
-                    viewModel.addLink(input)
-                    input = ""
+                    viewModel.addLink(input, onSaved = { input = "" })
                 }
             ) {
                 Text("Save")
@@ -94,6 +100,7 @@ fun RevisionScreen(
             items(links, key = { it.id }) { link ->
                 LinkRow(
                     link = link.label,
+                    platform = link.platform,
                     onDelete = { viewModel.delete(link) }
                 )
             }
@@ -102,14 +109,38 @@ fun RevisionScreen(
 }
 
 @Composable
-fun LinkRow(link: String, onDelete: () -> Unit, modifier: Modifier = Modifier) {
+fun LinkRow(link: String, platform: Platform, onDelete: () -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        PlatformBadge(platform)
         Text(text = link, modifier = Modifier.weight(1f))
         IconButton(onClick = onDelete) {
             Icon(Icons.Default.Delete, contentDescription = "Delete $link")
         }
+    }
+}
+
+@Composable
+fun PlatformBadge(platform: Platform) {
+    val text = when (platform) {
+        Platform.CODEFORCES -> "Codeforces"
+        // TODO 3: the other two platforms
+        Platform.LEETCODE -> "LeetCode"
+        Platform.OTHER -> "Other"
+    }
+    val color = when (platform) {
+        Platform.CODEFORCES -> MaterialTheme.colorScheme.primaryContainer
+        Platform.LEETCODE -> MaterialTheme.colorScheme.tertiaryContainer
+        Platform.OTHER -> MaterialTheme.colorScheme.surfaceVariant
+    }
+    Surface(color = color, shape = MaterialTheme.shapes.small) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+        )
     }
 }
