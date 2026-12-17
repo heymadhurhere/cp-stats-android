@@ -1,5 +1,8 @@
 package com.example.demoproject
 
+import android.content.Context
+import androidx.room.Room
+import com.example.demoproject.data.local.AppDatabase
 import com.example.demoproject.data.remote.CodeforcesApi
 import com.example.demoproject.data.remote.LeetCodeApi
 import com.example.demoproject.data.repository.StatsRepository
@@ -10,7 +13,12 @@ import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.util.concurrent.TimeUnit
 
-class AppContainer {
+class AppContainer(context: Context) {
+    private val database = Room.databaseBuilder(
+        context,
+        AppDatabase::class.java,
+        "cp_stats.db"
+    ).build()
     private val json = Json { ignoreUnknownKeys = true }
     private val okHttpClient = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
