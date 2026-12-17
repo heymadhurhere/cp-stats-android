@@ -19,9 +19,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 
 @Composable
-fun UsernamesScreen(onSave: (String, String) -> Unit) {
-    var cf by rememberSaveable { mutableStateOf("") }
-    var lc by rememberSaveable { mutableStateOf("") }
+fun UsernamesScreen(initialCf: String = "",
+                    initialLc: String = "", onSave: (String, String) -> Unit) {
+    var cf by rememberSaveable { mutableStateOf(initialCf) }
+    var lc by rememberSaveable { mutableStateOf(initialLc) }
 
     var showErrors by rememberSaveable { mutableStateOf(false) }
 
