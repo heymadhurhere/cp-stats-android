@@ -5,12 +5,16 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import com.example.demoproject.ui.MainScreen
 import com.example.demoproject.ui.theme.CpStatsTheme
 import com.example.demoproject.ui.usernames.UsernamesScreen
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.demoproject.ui.MainViewModel
+import com.example.demoproject.ui.StartState
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -18,19 +22,17 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             CpStatsTheme {
-                var cfHandle by rememberSaveable { mutableStateOf("") }
-                var lcUsername by rememberSaveable { mutableStateOf("") }
+                val viewModel: MainViewModel = viewModel(factory = MainViewModel.Factory)
+                val startState by viewModel.startState.collectAsStateWithLifecycle()
 
-                if (cfHandle.isBlank() || lcUsername.isBlank()) {
-                    UsernamesScreen(
-                        onSave = { cf, lc ->
-                            cfHandle = cf
-                            lcUsername = lc
-                        }
+                when (val state = startState) {
+                    StartState.Loading -> Surface(Modifier.fillMaxSize()) {}
+                    StartState.NeedsUsernames -> UsernamesScreen(onSave = viewModel::saveUsernames)
+                    is StartState.Ready -> MainScreen(
+                        cfHandle = state.profile.codeforcesHandle,
+                        // TODO 2: lcUsername, in the same way
+                        lcUsername =  state.profile.leetcodeUsername
                     )
-                } else {
-
-                    MainScreen(cfHandle = cfHandle, lcUsername = lcUsername)
                 }
             }
         }
