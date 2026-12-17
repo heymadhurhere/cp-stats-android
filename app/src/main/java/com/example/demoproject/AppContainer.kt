@@ -5,6 +5,7 @@ import android.provider.ContactsContract
 import androidx.room.Room
 import com.example.demoproject.data.local.AppDatabase
 import com.example.demoproject.data.local.MIGRATION_1_2
+import com.example.demoproject.data.local.MIGRATION_2_3
 import com.example.demoproject.data.remote.CodeforcesApi
 import com.example.demoproject.data.remote.LeetCodeApi
 import com.example.demoproject.data.repository.ProfileRepository
@@ -22,7 +23,7 @@ class AppContainer(context: Context) {
         context,
         AppDatabase::class.java,
         "cp_stats.db"
-    ).addMigrations(MIGRATION_1_2).build()
+    ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
     private val json = Json { ignoreUnknownKeys = true }
     private val okHttpClient = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
@@ -45,5 +46,5 @@ class AppContainer(context: Context) {
     val profileRepository = ProfileRepository(database.profileDao())
 
     val revisionRepository = RevisionRepository(database.revisionLinkDao())
-    val statsRepository = StatsRepository(codeforcesApi, leetCodeApi)
+    val statsRepository = StatsRepository(codeforcesApi, leetCodeApi, database.statsDao())
 }

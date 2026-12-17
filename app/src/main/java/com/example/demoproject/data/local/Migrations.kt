@@ -14,3 +14,16 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
         )
     }
 }
+
+val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `stats` (" +
+                    "`platform` TEXT NOT NULL, " +
+                    "`handle` TEXT NOT NULL, " +
+                    "`solved` INTEGER NOT NULL, " +
+                    "`updatedAtMillis` INTEGER NOT NULL, " +
+                    "PRIMARY KEY(`platform`))"
+        )
+    }
+}
