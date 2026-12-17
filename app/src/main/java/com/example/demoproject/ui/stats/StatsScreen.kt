@@ -1,6 +1,7 @@
 package com.example.demoproject.ui.stats
 
 import android.content.res.Configuration
+import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -61,6 +62,18 @@ fun StatCard(
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(text = "problems solved")
+                    Text(
+                        text = "Updated ${DateUtils.getRelativeTimeSpanString(state.lastUpdatedMillis)}",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    state.refreshError?.let { error ->
+                        Text(
+                            // TODO 3: the text: errorMessage(error), then ". Showing your saved number."
+                            text = "${errorMessage(error)}. Showing your saved number.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
                 }
                 is PlatformState.Error -> {
                     Text(text = errorMessage(state.error), color = MaterialTheme.colorScheme.error)
