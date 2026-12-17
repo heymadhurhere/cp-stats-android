@@ -5,6 +5,7 @@ import androidx.room.Room
 import com.example.demoproject.data.local.AppDatabase
 import com.example.demoproject.data.remote.CodeforcesApi
 import com.example.demoproject.data.remote.LeetCodeApi
+import com.example.demoproject.data.repository.RevisionRepository
 import com.example.demoproject.data.repository.StatsRepository
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
@@ -38,5 +39,6 @@ class AppContainer(context: Context) {
         .build()
         .create(LeetCodeApi::class.java)
 
+    val revisionRepository = RevisionRepository(database.revisionLinkDao())
     val statsRepository = StatsRepository(codeforcesApi, leetCodeApi)
 }

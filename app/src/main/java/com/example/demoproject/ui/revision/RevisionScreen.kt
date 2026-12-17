@@ -16,7 +16,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -25,11 +24,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
-fun RevisionScreen(modifier: Modifier = Modifier) {
+fun RevisionScreen(
+    modifier: Modifier = Modifier,
+    viewModel: RevisionViewModel = viewModel(factory = RevisionViewModel.Factory)
+) {
     var input by remember { mutableStateOf("") }
-    val links = remember { mutableStateListOf<String>() }
+    val links by viewModel.links.collectAsStateWithLifecycle()
 
     Column(
         modifier = modifier.fillMaxSize().padding(16.dp),
@@ -45,27 +49,24 @@ fun RevisionScreen(modifier: Modifier = Modifier) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Button(
                 onClick = {
-                    val link = input.trim()
-                    if (link.isNotEmpty() && link !in links) {
-                        links.add(link)
-                        input = ""
-                    }
+                    viewModel.addLink(input)
+                    input = ""
                 }
             ) {
                 Text("Save")
             }
             OutlinedButton(
-                onClick = { links.clear() },
+                onClick = { viewModel.clearAll() },
                 enabled = links.isNotEmpty()
             ) {
                 Text("Clear all")
             }
         }
         LazyColumn {
-            items(links, key = { it }) { link ->
+            items(links, key = { it.id }) { link ->
                 LinkRow(
-                    link = link,
-                    onDelete = { links.remove(link) }
+                    link = link.label,
+                    onDelete = { viewModel.delete(link) }
                 )
             }
         }
