@@ -1,5 +1,10 @@
 package com.example.demoproject.ui.revision
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.widget.Toast
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,6 +34,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.demoproject.domain.Platform
@@ -41,6 +48,7 @@ fun RevisionScreen(
     var input by remember { mutableStateOf("") }
     val links by viewModel.links.collectAsStateWithLifecycle()
     val inputError by viewModel.inputError.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     var showClearDialog by rememberSaveable { mutableStateOf(false) }
 
     if (showClearDialog) {
@@ -96,11 +104,19 @@ fun RevisionScreen(
                 Text("Clear all")
             }
         }
+        if (links.isEmpty()) {
+            Text(
+                // TODO 2: text = "No links yet. Paste one above to save it."
+                text = "No links yet. Paste one above to save it.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
         LazyColumn {
             items(links, key = { it.id }) { link ->
                 LinkRow(
                     link = link.label,
                     platform = link.platform,
+                    onOpen = { openLink(context, link.url) },
                     onDelete = { viewModel.delete(link) }
                 )
             }
@@ -109,9 +125,9 @@ fun RevisionScreen(
 }
 
 @Composable
-fun LinkRow(link: String, platform: Platform, onDelete: () -> Unit, modifier: Modifier = Modifier) {
+fun LinkRow(link: String, platform: Platform, onOpen: () -> Unit, onDelete: () -> Unit, modifier: Modifier = Modifier) {
     Row(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().clickable(onClick = onOpen),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -142,5 +158,13 @@ fun PlatformBadge(platform: Platform) {
             style = MaterialTheme.typography.labelMedium,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
         )
+    }
+}
+
+private fun openLink(context: Context, url: String) {
+    try {
+        context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
+    } catch (e: ActivityNotFoundException) {
+        Toast.makeText(context, "No app can open this link", Toast.LENGTH_SHORT).show()
     }
 }
